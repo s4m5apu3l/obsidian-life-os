@@ -4,7 +4,20 @@
 
 Данные в сборке вымышленные: демо-дневники за 4 месяца, задачи, помидоро-лог и ссылки. Никаких реальных данных, клиентов и личных привычек.
 
-![Детальная статистика](docs/screenshots/statistics-30.png)
+## Скриншоты
+
+<table>
+  <tr>
+    <td width="50%"><img src="docs/screenshots/home.png" alt="Домашний экран"><br><sub>Домашний экран</sub></td>
+    <td width="50%"><img src="docs/screenshots/statistics-30.png" alt="Статистика за 30 дней"><br><sub>Статистика, 30 дней</sub></td>
+  </tr>
+  <tr>
+    <td width="50%"><img src="docs/screenshots/statistics-month.png" alt="Статистика за месяц"><br><sub>Статистика, месяц</sub></td>
+    <td width="50%"><img src="docs/screenshots/statistics-year.png" alt="Статистика за год"><br><sub>Статистика, год</sub></td>
+  </tr>
+</table>
+
+Клик по картинке открывает её в полном размере.
 
 ## Что внутри
 
