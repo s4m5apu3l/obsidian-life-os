@@ -1,9 +1,12 @@
 {
-  "baseFontSize": 14,
+  "baseFontSize": 20,
   "theme": "obsidian",
+  "interfaceFontFamily": "Cascadia Code,Comfortaa",
   "enabledCssSnippets": [
     "1. centered-h1",
     "2. lines",
+    "3.1. hide-mini-panel",
+    "3.2. center-mini-panel",
     "4. dashboard",
     "5. stretch",
     "6. no-scroll",
@@ -11,6 +14,7 @@
     "8. no-space",
     "9. no-space-kanban",
     "10. image-float",
+    "14. remove-pin",
     "15. wide-content"
   ],
   "baseFontSizeAction": true,

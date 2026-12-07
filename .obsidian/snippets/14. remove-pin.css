@@ -1,0 +1,4 @@
+.workspace-tab-header-status-icon.mod-pinned {
+/* Скрывает иконку с кнопкой на закреплённых панелях */
+display: none!important;
+}
