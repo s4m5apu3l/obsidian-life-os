@@ -1,13 +1,4 @@
 {
-  "omnisearch:show-modal": [
-    {
-      "modifiers": [
-        "Alt",
-        "Mod"
-      ],
-      "key": "O"
-    }
-  ],
   "editor:toggle-source": [
     {
       "modifiers": [
@@ -226,15 +217,6 @@
         "Alt"
       ],
       "key": "L"
-    }
-  ],
-  "quickadd:choice:qa-new-client-0001": [
-    {
-      "modifiers": [
-        "Alt",
-        "Shift"
-      ],
-      "key": "C"
     }
   ]
 }
