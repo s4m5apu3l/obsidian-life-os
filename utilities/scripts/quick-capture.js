@@ -1,7 +1,7 @@
 // Быстрый захват: один prompt — и строка в сегодняшнем дневнике.
 // QuickAdd → UserScript. Режим задаётся в settings.mode:
 //   "task"    — задача в «## Задачи на день» (дата сегодня, тег #задача/быт, если свой не указан)
-//   "thought" — мысль в «# Санаалар» / «## Sanaalar»
+//   "thought" — мысль в «# Мысли» / «## Мысли»
 //
 // Свои тег и дату можно написать прямо в тексте: «позвонить маме #задача/быт 📅 2026-11-20»
 
@@ -46,7 +46,7 @@ module.exports = async (params, settings) => {
       const tpl = app.vault.getAbstractFileByPath("utilities/templates/daily-note.md");
       let content = tpl
         ? await app.vault.read(tpl)
-        : "---\ndate: {{date:YYYY-MM-DD}}\n---\n## Задачи на день\n\n# Санаалар\n";
+        : "---\ndate: {{date:YYYY-MM-DD}}\n---\n## Задачи на день\n\n# Мысли\n";
       content = content
         .replace(/\{\{\s*date(?::\s*[^}]*)?\s*\}\}/g, day)
         .replace(/\{\{\s*time(?::\s*[^}]*)?\s*\}\}/g, moment().format("HH:mm"));
@@ -58,9 +58,9 @@ module.exports = async (params, settings) => {
   }
 
   const heading = isThought
-    ? (l) => /^#{1,3}\s+(Санаалар|Sanaalar)\s*$/i.test(l)
+    ? (l) => /^#{1,3}\s+(Мысли)\s*$/i.test(l)
     : (l) => /^##\s+Задачи на день\s*$/.test(l);
-  const fallback = isThought ? "# Санаалар" : "## Задачи на день";
+  const fallback = isThought ? "# Мысли" : "## Задачи на день";
 
   const apply = (data) => {
     const eol = data.includes("\r\n") ? "\r\n" : "\n";

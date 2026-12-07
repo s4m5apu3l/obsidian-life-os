@@ -233,7 +233,7 @@ try {
     const tplFile = app.vault.getAbstractFileByPath("utilities/templates/daily-note.md");
     const tpl = tplFile
       ? await app.vault.read(tplFile)
-      : "---\ndate: {{date:YYYY-MM-DD}}\n---\n## Задачи на день\n\n# Санаалар\n";
+      : "---\ndate: {{date:YYYY-MM-DD}}\n---\n## Задачи на день\n\n# Мысли\n";
     const created = [];
     for (const key of missingDays) {
       const d = m(key, "YYYY-MM-DD", true);
@@ -749,7 +749,7 @@ try {
     const tplFile = app.vault.getAbstractFileByPath("utilities/templates/daily-note.md");
     const tpl = tplFile
       ? await app.vault.read(tplFile)
-      : "---\ndate: {{date:YYYY-MM-DD}}\n---\n## Задачи на день\n\n# Санаалар\n";
+      : "---\ndate: {{date:YYYY-MM-DD}}\n---\n## Задачи на день\n\n# Мысли\n";
     const monthKey = todayKey.slice(0, 7);
     let folder = "journal/daily";
     const sibling = allFiles.find(
