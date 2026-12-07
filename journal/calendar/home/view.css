@@ -96,6 +96,7 @@
   line-height: 1.15;
   letter-spacing: -0.03em;
 }
+.home-hero .home-greet { text-align: left; }
 .home-hero-sub {
   display: flex;
   flex-wrap: wrap;
