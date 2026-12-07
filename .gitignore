@@ -3,3 +3,4 @@
 .obsidian/workspaces.json
 .trash/
 *.tmp
+dist/
