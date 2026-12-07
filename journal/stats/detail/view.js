@@ -720,7 +720,7 @@
         0,
       ));
 
-      const isYear = current.keys.length > 120;
+      const isYear = state.period === "year";
       const moodCard = card("Настроение", `среднее ${current.mood.count ? fmtOne(current.mood.average) : "нет"}`, "detail-card-wide");
       moodCard.appendChild(lineChart(current.mood.series, {
         max: 100,
