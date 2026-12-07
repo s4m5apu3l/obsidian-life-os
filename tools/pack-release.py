@@ -11,6 +11,7 @@ os.makedirs(output, exist_ok=True)
 files = subprocess.check_output(
     ["git", "-C", source, "-c", "core.quotepath=false", "ls-files"],
     text=True,
+    encoding="utf-8",
 ).splitlines()
 
 archive = os.path.join(output, f"obsidian-life-os-{version}.zip")
