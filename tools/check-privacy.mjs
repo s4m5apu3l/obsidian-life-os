@@ -44,12 +44,19 @@ function walk(dir, files = []) {
   return files;
 }
 
+const ALLOWED = [
+  /https:\/\/github\.com\/s4m5apu3l\/obsidian-life-os(?:\.git)?/gi,
+  /s4m5apu3l\/obsidian-life-os/gi,
+];
+const sanitize = (text) => ALLOWED.reduce((acc, pattern) => acc.replace(pattern, ""), text);
+
 const hits = [];
 for (const file of walk(root)) {
   const relativePath = relative(root, file).replace(/\\/g, "/");
   if (SKIP_PREFIXES.some((prefix) => relativePath.startsWith(prefix))) continue;
+  const cleanPath = sanitize(relativePath);
   for (const rule of RULES) {
-    if (rule.pattern.test(relativePath)) {
+    if (rule.pattern.test(cleanPath)) {
       hits.push(`${relativePath}: имя файла (${rule.name})`);
     }
   }
@@ -60,8 +67,9 @@ for (const file of walk(root)) {
   if (size > 5 * 1024 * 1024) continue;
   const lines = readFileSync(file, "utf8").split(/\r?\n/);
   lines.forEach((line, index) => {
+    const cleanLine = sanitize(line);
     for (const rule of RULES) {
-      if (rule.pattern.test(line)) {
+      if (rule.pattern.test(cleanLine)) {
         hits.push(`${relativePath}:${index + 1}: ${rule.name} -> ${line.trim().slice(0, 120)}`);
       }
     }
