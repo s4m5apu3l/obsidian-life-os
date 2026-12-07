@@ -76,13 +76,7 @@
     if (last === 1) return one;
     return many;
   };
-  const fmtMinutes = (value) => {
-    const total = Math.round(value || 0);
-    if (total < 60) return `${total} мин`;
-    const hours = Math.floor(total / 60);
-    const minutes = total % 60;
-    return minutes ? `${hours} ч ${minutes} мин` : `${hours} ч`;
-  };
+
   const fmtDay = (key) => {
     if (!key) return "";
     const parts = String(key).split("-");
@@ -447,9 +441,7 @@
       if (current.records.bestTasksDay) {
         rows.push({ label: "больше всего задач", value: fmtInt(current.records.bestTasksDay.value), day: current.records.bestTasksDay.key });
       }
-      if (current.records.bestFocusDay) {
-        rows.push({ label: "лучший фокус", value: fmtMinutes(current.records.bestFocusDay.value), day: current.records.bestFocusDay.key });
-      }
+
       if (current.records.longestStreak) {
         rows.push({
           label: `стрик: ${current.records.longestStreak.name}`,
@@ -523,7 +515,7 @@
       const hasPrevious = {
         mood: previous.mood.count > 0,
         tasks: previous.tasks.planned > 0 || previous.tasks.done > 0,
-        focus: previous.focus.sessions > 0,
+
         sleep: previous.sleep.count > 0,
         captures: previous.captures.total > 0,
       };
@@ -578,15 +570,7 @@
         hasPrevious.tasks ? diff.tasks : undefined,
         0,
       ));
-      if (current.focus.sessions > 0) {
-        kpis.appendChild(kpiCard(
-          "фокус",
-          fmtMinutes(current.focus.minutes),
-          `${fmtInt(current.focus.sessions)} ${plural(current.focus.sessions, "сессия", "сессии", "сессий")}`,
-          hasPrevious.focus ? diff.focus : undefined,
-          0,
-        ));
-      }
+
       kpis.appendChild(kpiCard(
         "сон",
         current.sleep.count ? `${fmtOne(current.sleep.average)} ч` : "нет",
@@ -638,27 +622,6 @@
       tasksCard.appendChild(renderTagList(current));
       root.appendChild(tasksCard);
 
-      if (current.focus.sessions > 0) {
-        const focusCard = card("Фокус", `${fmtMinutes(current.focus.minutes)}${byWeek ? " · по неделям" : ""}`);
-        const focusSeries = byWeek
-          ? weekly(seriesFromDays(current.days, "focusMinutes"))
-          : seriesFromDays(current.days, "focusMinutes");
-        focusCard.appendChild(barChart(focusSeries, { height: 150 }));
-        const weeks = weekly(seriesFromDays(current.days, "focusMinutes"))
-          .filter((week) => week.value > 0)
-          .slice(-4);
-        const weekList = add(focusCard, el("detail-week-list"));
-        weeks.forEach((week) => {
-          const line = add(weekList, el("detail-week-line"));
-          add(line, el("detail-week-label", `неделя ${fmtDay(week.key)}`));
-          add(line, el("detail-week-value", fmtMinutes(week.value)));
-        });
-        const focusFoot = current.records.bestFocusDay
-          ? `в среднем ${fmtMinutes(current.focus.averagePerRecordedDay)} · лучший день ${fmtDay(current.records.bestFocusDay.key)}, ${fmtMinutes(current.records.bestFocusDay.value)}`
-          : `в среднем ${fmtMinutes(current.focus.averagePerRecordedDay)} на записанный день`;
-        add(focusCard, el("detail-card-foot", focusFoot));
-        root.appendChild(focusCard);
-      }
 
       const sleepCard = card("Сон", current.sleep.count ? `среднее ${fmtOne(current.sleep.average)} ч` : "нет данных");
       if (current.sleep.count) {
