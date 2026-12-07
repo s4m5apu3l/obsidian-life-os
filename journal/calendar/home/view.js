@@ -173,17 +173,6 @@ try {
   const days = lastDays(14);
   const last7 = days.slice(7);
 
-  /* ---------- общий движок статистики (journal/stats/engine.js) ---------- */
-  let engineApi = null;
-  let engineStats = null;
-  try {
-    const engineSource = await dv.io.load("journal/stats/engine.js");
-    engineApi = new Function(engineSource)();
-    engineStats = engineApi.collectSync(dv, { today: todayKey, pages: allPages });
-    window.__homeEngine = engineApi;
-  } catch (error) {
-    console.warn("[home] статистический движок не загрузился", error);
-  }
 
   // Пропущенные дневники за последние 14 дней (сегодня не считаем — его создаст daily-notes)
   const missingDays = [];
@@ -301,17 +290,7 @@ try {
       habitFreq.set(k, (habitFreq.get(k) ?? 0) + 1);
     }
   }
-  const habitsFromMeta = [...habitFreq.entries()].sort((a, b) => b[1] - a[1]).map((x) => x[0]).slice(0, 6);
-  const habits = (() => {
-    if (!engineApi || !engineStats) return habitsFromMeta;
-    const range = { from: today.clone().subtract(6, "days").format("YYYY-MM-DD"), to: todayKey };
-    return engineApi
-      .slice(engineStats, range)
-      .habits.slice()
-      .sort((a, b) => b.currentStreak - a.currentStreak || b.recorded - a.recorded)
-      .slice(0, 6)
-      .map((row) => row.name);
-  })();
+  const habits = [...habitFreq.entries()].sort((a, b) => b[1] - a[1]).map((x) => x[0]).slice(0, 6);
 
   /* ---------- задачи ---------- */
   const DUE = /📅\s*(\d{4}-\d{2}-\d{2})/;
@@ -1322,13 +1301,7 @@ try {
 
   // Настроение
   const moodCard = card("Настроение · 14 дней", { className: "home-mood", onOpen: showMoodDetail });
-  const moods = (() => {
-    if (!engineStats) return days.map((d) => d.mood);
-    return days.map((d) => {
-      const engineDay = engineStats.dayIndex.get(d.key);
-      return engineDay ? engineDay.mood : null;
-    });
-  })();
+  const moods = days.map((d) => d.mood);
   const knownMood = moods.filter((v) => v != null);
   const chart = sparkline(moods);
 
