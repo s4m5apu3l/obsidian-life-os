@@ -140,7 +140,7 @@ try {
   const basePages = allPages.filter((p) => String(p.file?.path || "").startsWith("base/"));
   /* ---------- дневники за 14 дней: настроение и привычки ---------- */
   const NOT_HABIT = new Set(["самоощущение", "желание действовать", "date", "сон", "здоровье"]);
-  const BAD_WHEN_TRUE = new Set(["сигарета"]);
+  const BAD_WHEN_TRUE = new Set();
 
   const dailyFiles = new Map();
   for (const f of allFiles) {
@@ -1384,7 +1384,7 @@ try {
   studyBlock.appendChild(el("div", "home-extra-title", "Учёба"));
   const studyRow = el("div", "home-row");
   const studyTxt = el("div", "txt");
-  studyTxt.appendChild(rich("10–15 минут · [[base/Вьетнамский|колода]]"));
+  studyTxt.appendChild(rich("10–15 минут · [[base/Испанский|колода]]"));
   studyRow.appendChild(studyTxt);
   studyBlock.appendChild(studyRow);
   const studyAct = el("div", "home-actions");
@@ -1416,12 +1416,8 @@ try {
 
   // Итоги и статистика — компактная ссылочная карточка
   const statsCard = card("Итоги и статистика", { className: "home-stats-card" });
-  const openStages = ["лид", "касание", "ответ", "демо", "оффер", "сделка"];
-  const openClients = allPages.filter((page) => openStages.includes(page.status)).length;
   const statLinks = [
     ["Детальная статистика", "journal/stats/Детальная статистика.md"],
-    ["Клиенты · " + openClients + " в работе", "base/00_clients.md"],
-    ["Воронка", "base/clients/00_funnel.md"],
     ["Итоги года", "journal/stats/00_Итоги года.md"],
     ["Задачи", "journal/calendar/Панель задач.md"],
     ["Здоровье за год", "journal/stats/Здоровье за год.md"],

@@ -20,6 +20,8 @@ const RULES = [
   { name: "client project", pattern: /\bbaart\b/i },
   { name: "client project", pattern: /\bcothai\b/i },
   { name: "client registry path", pattern: /~\/\.iindev/i },
+  { name: "author habit", pattern: /без mary|\bmary\b|дрочка|качка|вимхоф|сигарета|медитация|разминка/i },
+  { name: "client logic", pattern: /base\/clients|00_clients|воронк/i },
   { name: "api token", pattern: /ghp_[a-z0-9]{10,}/i },
   { name: "api token", pattern: /\bsk-[a-z0-9]{20,}\b/i },
   { name: "secret", pattern: /api[_-]?key\s*[:=]\s*["'][^"']+/i },

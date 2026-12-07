@@ -3,7 +3,7 @@
 
 const habitKey = (name) => String(name).trim().toLowerCase().replace(/[_\-\s]+/g, " ").trim();
 const NOT_HABIT = new Set(["самоощущение", "желание действовать", "date", "сон", "здоровье"].map(habitKey));
-const BAD_WHEN_TRUE = new Set(["сигарета"]);
+const BAD_WHEN_TRUE = new Set();
 const HEALTHY_VALUES = new Set(["", "нет", "да", "—", "-", "здоров", "здорова"]);
 const TASK_SKIP = [
   "journal/stats/",
