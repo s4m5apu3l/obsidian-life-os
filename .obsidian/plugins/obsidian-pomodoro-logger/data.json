@@ -1,0 +1,21 @@
+{
+  "settings": {
+    "workDuration": 25,
+    "breakDuration": 10,
+    "soundEnabled": true,
+    "logFilePath": "pomodoro-log.md",
+    "theme": "carbon",
+    "openOnStartup": false,
+    "openInLeftSidebar": true,
+    "breathing": {
+      "breathsPerRound": 30,
+      "progressiveBreaths": false,
+      "inhaleSeconds": 2,
+      "exhaleSeconds": 2,
+      "retentionSeconds": null,
+      "recoverySeconds": 15,
+      "rounds": 3,
+      "soundCues": true
+    }
+  }
+}

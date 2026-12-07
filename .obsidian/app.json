@@ -1,0 +1,14 @@
+{
+  "alwaysUpdateLinks": true,
+  "newFileLocation": "folder",
+  "showUnsupportedFiles": false,
+  "attachmentFolderPath": "files",
+  "defaultViewMode": "source",
+  "newFileFolderPath": "journal/daily",
+  "promptDelete": false,
+  "spellcheck": false,
+  "spellcheckLanguages": [
+    "ru",
+    "en-US"
+  ]
+}

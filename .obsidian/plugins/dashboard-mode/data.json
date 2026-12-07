@@ -1,0 +1,12 @@
+{
+  "enabled": true,
+  "classes": [
+    "dashboard",
+    "focus"
+  ],
+  "paths": [
+    "00_home.md",
+    "journal/stats/00_Итоги года.md",
+    "journal/calendar/Панель задач.md"
+  ]
+}

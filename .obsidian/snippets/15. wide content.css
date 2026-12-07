@@ -1,0 +1,9 @@
+/* Чуть шире контента: класс wide в frontmatter заметки */
+.wide {
+  --file-line-width: 900px;
+}
+
+.markdown-source-view.wide .cm-sizer,
+.markdown-preview-view.wide .markdown-preview-sizer {
+  max-width: 900px;
+}

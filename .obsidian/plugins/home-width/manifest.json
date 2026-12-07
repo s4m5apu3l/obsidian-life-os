@@ -1,0 +1,9 @@
+{
+  "id": "home-width",
+  "name": "Home Width",
+  "version": "1.0.0",
+  "minAppVersion": "1.4.0",
+  "description": "Ширина домашнего дашборда: команды для хоткеев и кнопки.",
+  "author": "local",
+  "isDesktopOnly": false
+}

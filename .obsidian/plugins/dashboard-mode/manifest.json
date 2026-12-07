@@ -1,0 +1,9 @@
+{
+  "id": "dashboard-mode",
+  "name": "Dashboard Mode",
+  "version": "1.0.0",
+  "minAppVersion": "1.4.0",
+  "description": "Opens dashboard notes in reading view automatically.",
+  "author": "ssslava",
+  "isDesktopOnly": false
+}

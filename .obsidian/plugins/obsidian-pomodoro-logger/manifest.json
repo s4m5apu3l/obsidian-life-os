@@ -1,0 +1,12 @@
+{
+	"id": "obsidian-pomodoro-logger",
+	"name": "Pomodoro Logger",
+	"version": "2.1.0",
+	"minAppVersion": "1.0.0",
+	"description": "A beautiful Pomodoro timer with session logging, statistics, six sidebar themes and a Wim Hof breathing mode. Track your focus sessions and analyze productivity.",
+	"author": "s4m5apu3l",
+	"authorUrl": "https://github.com/s4m5apu3l",
+	"isDesktopOnly": false,
+	"fundingUrl": "https://github.com/s4m5apu3l/obsidian-pomodoro-logger",
+	"css": "styles.css"
+}
