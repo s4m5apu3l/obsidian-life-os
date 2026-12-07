@@ -758,3 +758,143 @@
     font-size: 22px;
   }
 }
+
+.detail-dash .detail-chart-hit {
+  fill: transparent;
+  cursor: pointer;
+}
+
+.detail-dash .detail-sub-title {
+  margin: 14px 0 4px;
+  color: var(--dash-muted);
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.detail-dash .detail-worst {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  margin-top: 4px;
+}
+.detail-dash .detail-worst-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 3px 0;
+  border-bottom: 1px solid var(--background-modifier-border-hover);
+  font-size: 12.5px;
+}
+.detail-dash .detail-worst-day {
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--text-normal);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.detail-dash .detail-worst-day:hover {
+  color: var(--interactive-accent);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.detail-dash .detail-worst-value {
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+}
+.detail-dash .detail-worst-value.is-bad { color: var(--color-red); }
+.detail-dash .detail-worst-value.is-low { color: var(--color-orange); }
+.detail-dash .detail-worst-value.is-mid { color: var(--color-yellow); }
+.detail-dash .detail-worst-value.is-good { color: var(--color-blue); }
+.detail-dash .detail-worst-value.is-great { color: var(--color-green); }
+
+.detail-dash .detail-calendar {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin-top: 4px;
+}
+.detail-dash .detail-calendar-row {
+  display: grid;
+  grid-template-columns: 32px repeat(31, minmax(0, 1fr));
+  gap: 2px;
+  align-items: center;
+}
+.detail-dash .detail-calendar-month {
+  color: var(--dash-muted);
+  font-size: 10.5px;
+}
+.detail-dash .detail-calendar-cell {
+  height: 15px;
+  border-radius: 3px;
+  background: var(--background-modifier-border);
+}
+.detail-dash .detail-calendar-cell.is-empty { background: transparent; }
+.detail-dash .detail-calendar-cell.is-out { background: transparent; }
+.detail-dash .detail-calendar-cell.is-bad { background: var(--color-red); }
+.detail-dash .detail-calendar-cell.is-low { background: var(--color-orange); }
+.detail-dash .detail-calendar-cell.is-mid { background: var(--color-yellow); }
+.detail-dash .detail-calendar-cell.is-good { background: var(--color-blue); }
+.detail-dash .detail-calendar-cell.is-great { background: var(--color-green); }
+.detail-dash .detail-calendar-cell:not(.is-empty):not(.is-out) { cursor: pointer; }
+.detail-dash .detail-calendar-cell:not(.is-empty):not(.is-out):hover {
+  outline: 1px solid var(--text-normal);
+  outline-offset: 1px;
+}
+
+.detail-dash .detail-habit-months {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin-top: 6px;
+}
+.detail-dash .detail-habit-month-row {
+  display: grid;
+  grid-template-columns: 118px repeat(12, minmax(0, 1fr)) 46px;
+  gap: 2px;
+  align-items: center;
+}
+.detail-dash .detail-habit-month-name {
+  overflow: hidden;
+  font-size: 12px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.detail-dash .detail-habit-month-label {
+  color: var(--dash-muted);
+  font-size: 10.5px;
+  text-align: center;
+}
+.detail-dash .detail-habit-month-cell {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 18px;
+  border-radius: 4px;
+  background: var(--background-modifier-border);
+  font-size: 10px;
+  font-variant-numeric: tabular-nums;
+}
+.detail-dash .detail-habit-month-cell.is-empty { background: transparent; }
+.detail-dash .detail-habit-month-cell.is-low { background: color-mix(in srgb, var(--color-red) 22%, transparent); }
+.detail-dash .detail-habit-month-cell.is-mid { background: color-mix(in srgb, var(--color-orange) 22%, transparent); }
+.detail-dash .detail-habit-month-cell.is-good { background: color-mix(in srgb, var(--color-blue) 22%, transparent); }
+.detail-dash .detail-habit-month-cell.is-great { background: color-mix(in srgb, var(--color-green) 22%, transparent); }
+.detail-dash .detail-habit-month-rate {
+  color: var(--dash-muted);
+  font-size: 11.5px;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+.detail-dash .detail-habit-month-head .detail-habit-month-name,
+.detail-dash .detail-habit-month-head .detail-habit-month-rate {
+  color: var(--dash-faint);
+  font-size: 11px;
+}
+
+@container (max-width: 760px) {
+  .detail-dash .detail-calendar-cell { height: 11px; }
+  .detail-dash .detail-habit-month-row { grid-template-columns: 84px repeat(12, minmax(0, 1fr)) 38px; }
+}

@@ -5,6 +5,8 @@
     { id: "month", label: "Этот месяц" },
     { id: "year", label: "Этот год" },
   ];
+  const MONTHS_SHORT = ["янв", "фев", "мар", "апр", "май", "июн", "июл", "авг", "сен", "окт", "ноя", "дек"];
+  const MONTHS_FULL = ["январь", "февраль", "март", "апрель", "май", "июнь", "июль", "август", "сентябрь", "октябрь", "ноябрь", "декабрь"];
 
   const node = (tag, cls, text) => {
     const item = document.createElement(tag);
@@ -128,6 +130,35 @@
       }
     };
 
+    const openMonthNote = (monthKey) => {
+      const [year, month] = String(monthKey).split("-");
+      const prefix = String(Number(month)).padStart(2, "0") + "_";
+      const file = app.vault
+        .getMarkdownFiles()
+        .find((item) => item.path.startsWith("journal/stats/" + year + "/") && item.basename.startsWith(prefix));
+      if (file) app.workspace.openLinkText(file.path.replace(/\.md$/, ""), "", false);
+    };
+
+    const aggregateMonthly = (points, mode) => {
+      const groups = new Map();
+      points.forEach((point) => {
+        const month = String(point.key).slice(0, 7);
+        const group = groups.get(month) || { month, sum: 0, count: 0 };
+        group.sum += Number(point.value) || 0;
+        group.count += 1;
+        groups.set(month, group);
+      });
+      return [...groups.values()]
+        .sort((a, b) => a.month.localeCompare(b.month))
+        .map((group) => ({
+          key: group.month + "-01",
+          month: group.month,
+          value: mode === "avg"
+            ? Math.round((group.sum / Math.max(1, group.count)) * 10) / 10
+            : Math.round(group.sum * 10) / 10,
+        }));
+    };
+
     const rangeLabel = (range) => {
       if (range.from === range.to) return fmtDayLong(range.from);
       return `${fmtDayLong(range.from)} - ${fmtDayLong(range.to)}`;
@@ -135,21 +166,26 @@
 
     const seriesFromDays = (days, field) => days.map((day) => ({ key: day.key, value: day[field] || 0 }));
 
-    const xLabels = (svg, keys, width, left, right, bottom) => {
+    const xLabels = (svg, keys, width, left, right, bottom, mode) => {
       if (!keys.length) return;
-      const step = Math.max(1, Math.ceil(keys.length / 7));
       const span = Math.max(1, keys.length - 1);
+      const put = (index, text) => {
+        const x = left + (index / span) * (width - left - right);
+        const label = svgNode("text", { x, y: bottom - 6, "text-anchor": "middle", class: "detail-axis-label" });
+        label.textContent = text;
+        svg.appendChild(label);
+      };
+      if (mode === "months") {
+        keys.forEach((key, index) => {
+          if (String(key).slice(8, 10) !== "01") return;
+          put(index, MONTHS_SHORT[Number(String(key).slice(5, 7)) - 1]);
+        });
+        return;
+      }
+      const step = Math.max(1, Math.ceil(keys.length / 7));
       keys.forEach((key, index) => {
         if (index % step !== 0 && index !== keys.length - 1) return;
-        const x = left + (index / span) * (width - left - right);
-        const label = svgNode("text", {
-          x,
-          y: bottom - 6,
-          "text-anchor": "middle",
-          class: "detail-axis-label",
-        });
-        label.textContent = fmtDay(key);
-        svg.appendChild(label);
+        put(index, fmtDay(key));
       });
     };
 
@@ -203,11 +239,7 @@
       const bottom = height - 26;
       const max = opts.max || 100;
       const { ticks, top: topTick } = niceTicks(max);
-      const svg = svgNode("svg", {
-        viewBox: `0 0 ${width} ${height}`,
-        class: "detail-chart",
-        role: "img",
-      });
+      const svg = svgNode("svg", { viewBox: "0 0 " + width + " " + height, class: "detail-chart", role: "img" });
       const plotHeight = bottom - top;
       const scale = (value) => bottom - (Math.max(0, Math.min(topTick, value)) / topTick) * plotHeight;
 
@@ -221,21 +253,21 @@
 
       if (!values.length) {
         const empty = svgNode("text", { x: width / 2, y: height / 2, "text-anchor": "middle", class: "detail-chart-empty" });
-        empty.textContent = "нет данных";
+        empty.textContent = opts.emptyText || "нет данных";
         svg.appendChild(empty);
         return svg;
       }
 
       const span = Math.max(1, values.length - 1);
       const points = values.map((point, index) => ({
-        key: point.key,
+        ...point,
         value: Math.max(0, Math.min(topTick, point.value)),
         x: left + (index / span) * (width - left - right),
         y: scale(point.value),
       }));
 
-      const linePath = points.map((point, index) => `${index ? "L" : "M"}${point.x.toFixed(1)} ${point.y.toFixed(1)}`).join(" ");
-      const areaPath = `${linePath} L${points[points.length - 1].x.toFixed(1)} ${bottom} L${points[0].x.toFixed(1)} ${bottom} Z`;
+      const linePath = points.map((point, index) => (index ? "L" : "M") + point.x.toFixed(1) + " " + point.y.toFixed(1)).join(" ");
+      const areaPath = linePath + " L" + points[points.length - 1].x.toFixed(1) + " " + bottom + " L" + points[0].x.toFixed(1) + " " + bottom + " Z";
       svg.appendChild(svgNode("path", { d: areaPath, class: "detail-chart-area" }));
       svg.appendChild(svgNode("path", { d: linePath, class: "detail-chart-line" }));
 
@@ -244,18 +276,24 @@
         svg.appendChild(svgNode("line", { x1: left, x2: width - right, y1: y, y2: y, class: "detail-chart-average" }));
       }
 
-      const step = Math.max(1, Math.ceil(points.length / 14));
-      points.forEach((point, index) => {
-        if (index % step !== 0 && index !== points.length - 1) return;
-        const dot = svgNode("circle", { cx: point.x, cy: point.y, r: 3, class: "detail-chart-dot" });
+      const onClick = opts.onClick || openDay;
+      const tooltip = opts.tooltip || ((point) => fmtDayLong(point.key) + ": " + point.value);
+      points.forEach((point) => {
+        const hit = svgNode("circle", { cx: point.x, cy: point.y, r: 7, class: "detail-chart-hit" });
         const title = svgNode("title");
-        title.textContent = `${fmtDayLong(point.key)}: ${point.value}`;
-        dot.appendChild(title);
-        dot.addEventListener("click", () => openDay(point.key));
-        svg.appendChild(dot);
+        title.textContent = tooltip(point);
+        hit.appendChild(title);
+        hit.addEventListener("click", () => onClick(point.key));
+        svg.appendChild(hit);
       });
 
-      xLabels(svg, values.map((point) => point.key), width, left, right, height);
+      const visibleStep = points.length <= 90 ? 1 : Math.ceil(points.length / 30);
+      points.forEach((point, index) => {
+        if (index % visibleStep !== 0 && index !== points.length - 1) return;
+        svg.appendChild(svgNode("circle", { cx: point.x, cy: point.y, r: 3, class: "detail-chart-dot" }));
+      });
+
+      xLabels(svg, values.map((point) => point.key), width, left, right, height, opts.mode);
       return svg;
     };
 
@@ -268,12 +306,8 @@
       const top = 12;
       const bottom = height - 26;
       const rawMax = Math.max(0, ...values.map((point) => point.value));
-      const { ticks, top: topTick } = niceTicks(rawMax || 1);
-      const svg = svgNode("svg", {
-        viewBox: `0 0 ${width} ${height}`,
-        class: "detail-chart",
-        role: "img",
-      });
+      const { ticks, top: topTick } = niceTicks(opts.max || rawMax || 1);
+      const svg = svgNode("svg", { viewBox: "0 0 " + width + " " + height, class: "detail-chart", role: "img" });
 
       if (!values.length || rawMax === 0) {
         const empty = svgNode("text", { x: width / 2, y: height / 2, "text-anchor": "middle", class: "detail-chart-empty" });
@@ -292,6 +326,8 @@
 
       const slot = (width - left - right) / values.length;
       const barWidth = Math.max(2, slot * 0.62);
+      const onClick = opts.onClick || openDay;
+      const tooltip = opts.tooltip || ((point) => fmtDayLong(point.key) + ": " + point.value);
       values.forEach((point, index) => {
         const x = left + slot * index + (slot - barWidth) / 2;
         const barHeight = Math.max(point.value ? 2 : 0, (point.value / topTick) * (bottom - top));
@@ -304,13 +340,13 @@
           class: "detail-chart-bar",
         });
         const title = svgNode("title");
-        title.textContent = `${fmtDayLong(point.key)}: ${point.value}`;
+        title.textContent = tooltip(point);
         bar.appendChild(title);
-        bar.addEventListener("click", () => openDay(point.key));
+        bar.addEventListener("click", () => onClick(point.key));
         svg.appendChild(bar);
       });
 
-      xLabels(svg, values.map((point) => point.key), width, left, right, height);
+      xLabels(svg, values.map((point) => point.key), width, left, right, height, opts.mode);
       return svg;
     };
 
@@ -342,7 +378,7 @@
 
     const renderHabitHeatmap = (current) => {
       const names = current.habits.map((row) => row.name);
-      const keys = current.keys.slice(-30);
+      const keys = current.keys;
       const wrap = el("detail-heatmap-wrap");
       if (!names.length || !keys.length) {
         add(wrap, el("detail-empty", "привычки не записаны за период"));
@@ -354,7 +390,7 @@
 
       const head = add(grid, el("detail-heatmap-row"));
       add(head, el("detail-heatmap-name", ""));
-      const labelStep = keys.length <= 10 ? Math.max(1, keys.length - 1) : 5;
+      const labelStep = keys.length <= 10 ? Math.max(1, keys.length - 1) : keys.length <= 40 ? 5 : 10;
       keys.forEach((key, index) => {
         const showLabel = index === 0 || index === keys.length - 1 || (labelStep > 1 && index % labelStep === 0);
         const label = add(head, el("detail-heatmap-day", showLabel ? fmtDay(key) : ""));
@@ -369,11 +405,108 @@
           const value = day ? day.habitGood[name] : null;
           const cell = add(row, el("detail-heatmap-cell"));
           cell.classList.add(value === true ? "is-good" : value === false ? "is-bad" : "is-empty");
-          cell.title = `${fmtDayLong(key)}: ${value === true ? "хорошо" : value === false ? "плохо" : "нет записи"}`;
+          cell.title = fmtDayLong(key) + ": " + (value === true ? "хорошо" : value === false ? "плохо" : "нет записи");
           cell.addEventListener("click", () => openDay(key));
         });
       });
 
+      return wrap;
+    };
+
+    const renderHabitMonths = (current) => {
+      const wrap = el("detail-habit-months");
+      if (!current.habits.length) {
+        add(wrap, el("detail-empty", "привычки не записаны за период"));
+        return wrap;
+      }
+      const months = [...new Set(current.keys.map((key) => key.slice(0, 7)))].sort();
+      const head = add(wrap, el("detail-habit-month-row detail-habit-month-head"));
+      add(head, el("detail-habit-month-name", "привычка"));
+      months.forEach((month) => add(head, el("detail-habit-month-label", MONTHS_SHORT[Number(month.slice(5, 7)) - 1])));
+      add(head, el("detail-habit-month-rate", "доля"));
+
+      current.habits.forEach((row) => {
+        const line = add(wrap, el("detail-habit-month-row"));
+        add(line, el("detail-habit-month-name", row.name));
+        months.forEach((month) => {
+          let good = 0;
+          let recorded = 0;
+          current.keys.forEach((key) => {
+            if (!key.startsWith(month)) return;
+            const day = stats.dayIndex.get(key);
+            if (!day) return;
+            const value = day.habitGood[row.name];
+            if (value === null || value === undefined) return;
+            recorded += 1;
+            if (value) good += 1;
+          });
+          const cell = add(line, el("detail-habit-month-cell"));
+          if (!recorded) {
+            cell.classList.add("is-empty");
+            cell.title = month + ": нет записей";
+            return;
+          }
+          const rate = good / recorded;
+          cell.classList.add(rate >= 0.8 ? "is-great" : rate >= 0.6 ? "is-good" : rate >= 0.4 ? "is-mid" : "is-low");
+          cell.textContent = String(Math.round(rate * 100));
+          cell.title = MONTHS_FULL[Number(month.slice(5, 7)) - 1] + " " + month.slice(0, 4) + ": " + good + " из " + recorded;
+        });
+        add(line, el("detail-habit-month-rate", Math.round(row.rate * 100) + "%"));
+      });
+
+      return wrap;
+    };
+
+    const moodLevel = (value) => (value <= 30 ? "bad" : value <= 45 ? "low" : value <= 60 ? "mid" : value <= 75 ? "good" : "great");
+
+    const renderWorstDays = (series, limit) => {
+      const wrap = el("detail-worst");
+      add(wrap, el("detail-sub-title", "худшие дни"));
+      const rows = series.slice().sort((a, b) => a.value - b.value).slice(0, limit);
+      if (!rows.length) {
+        add(wrap, el("detail-empty", "нет данных"));
+        return wrap;
+      }
+      rows.forEach((point) => {
+        const row = add(wrap, el("detail-worst-row"));
+        const dayButton = node("button", "detail-worst-day", fmtDayLong(point.key) + " · " + engine.weekdayShort(point.key));
+        dayButton.type = "button";
+        dayButton.addEventListener("click", () => openDay(point.key));
+        add(row, dayButton);
+        add(row, el("detail-worst-value is-" + moodLevel(point.value), String(point.value)));
+      });
+      return wrap;
+    };
+
+    const renderMoodCalendar = (series) => {
+      const wrap = el("detail-calendar");
+      if (!series.length) {
+        add(wrap, el("detail-empty", "нет данных"));
+        return wrap;
+      }
+      const byKey = new Map(series.map((point) => [point.key, point.value]));
+      const months = [...new Set(series.map((point) => String(point.key).slice(0, 7)))].sort();
+      months.forEach((month) => {
+        const row = add(wrap, el("detail-calendar-row"));
+        add(row, el("detail-calendar-month", MONTHS_SHORT[Number(month.slice(5, 7)) - 1]));
+        const daysInMonth = new Date(Number(month.slice(0, 4)), Number(month.slice(5, 7)), 0).getDate();
+        for (let day = 1; day <= 31; day += 1) {
+          const key = month + "-" + String(day).padStart(2, "0");
+          const cell = add(row, el("detail-calendar-cell"));
+          if (day > daysInMonth) {
+            cell.classList.add("is-out");
+            continue;
+          }
+          const value = byKey.get(key);
+          if (value === undefined) {
+            cell.classList.add("is-empty");
+            continue;
+          }
+          cell.classList.add("is-" + moodLevel(value));
+          cell.title = fmtDayLong(key) + ": " + value;
+          cell.addEventListener("click", () => openDay(key));
+        }
+      });
       return wrap;
     };
 
@@ -390,10 +523,11 @@
         if (index > 0) cell.classList.add("is-number");
       });
 
+      const streakLimit = current.habits.length <= 12 ? current.habits.length : 7;
       current.habits
         .slice()
         .sort((a, b) => b.currentStreak - a.currentStreak)
-        .slice(0, 7)
+        .slice(0, streakLimit)
         .forEach((row) => {
           const line = add(wrap, el("detail-streak-row"));
           add(line, el("detail-streak-cell", row.name));
@@ -405,8 +539,8 @@
           add(rate, el("detail-rate-text", `${Math.round(row.rate * 100)}%`));
         });
 
-      if (current.habits.length > 7) {
-        const rest = current.habits.length - 7;
+      if (current.habits.length > streakLimit) {
+        const rest = current.habits.length - streakLimit;
         add(wrap, el("detail-card-foot", `и ещё ${rest} ${plural(rest, "привычка", "привычки", "привычек")}`));
       }
       return wrap;
@@ -586,10 +720,43 @@
         0,
       ));
 
-      const byWeek = current.keys.length > 120;
+      const isYear = current.keys.length > 120;
       const moodCard = card("Настроение", `среднее ${current.mood.count ? fmtOne(current.mood.average) : "нет"}`, "detail-card-wide");
-      const moodSeries = byWeek ? weekly(current.mood.series, true) : current.mood.series;
-      moodCard.appendChild(lineChart(moodSeries, { max: 100, average: current.mood.average }));
+      moodCard.appendChild(lineChart(current.mood.series, {
+        max: 100,
+        average: current.mood.average,
+        mode: isYear ? "months" : "days",
+        height: 200,
+      }));
+      if (isYear && current.mood.series.length) {
+        const monthAverage = aggregateMonthly(current.mood.series, "avg");
+        if (monthAverage.length) {
+          add(moodCard, el("detail-sub-title", "среднее по месяцам"));
+          moodCard.appendChild(barChart(monthAverage, {
+            height: 150,
+            max: 100,
+            mode: "months",
+            tooltip: (point) => MONTHS_SHORT[Number(point.month.slice(5, 7)) - 1] + " " + point.month.slice(0, 4) + ": " + point.value,
+            onClick: (key) => openMonthNote(key.slice(0, 7)),
+          }));
+        }
+        const worstMonths = monthAverage.slice().sort((a, b) => a.value - b.value).slice(0, 3).filter((row) => row.value > 0);
+        if (worstMonths.length) {
+          add(moodCard, el("detail-sub-title", "худшие месяцы"));
+          const monthsWrap = add(moodCard, el("detail-worst"));
+          worstMonths.forEach((row) => {
+            const line = add(monthsWrap, el("detail-worst-row"));
+            const monthButton = node("button", "detail-worst-day", MONTHS_FULL[Number(row.month.slice(5, 7)) - 1] + " " + row.month.slice(0, 4));
+            monthButton.type = "button";
+            monthButton.addEventListener("click", () => openMonthNote(row.month));
+            add(line, monthButton);
+            add(line, el("detail-worst-value is-" + moodLevel(row.value), fmtOne(row.value)));
+          });
+        }
+        moodCard.appendChild(renderWorstDays(current.mood.series, 10));
+        add(moodCard, el("detail-sub-title", "календарь по дням"));
+        moodCard.appendChild(renderMoodCalendar(current.mood.series));
+      }
       if (current.mood.buckets.some((bucket) => bucket.days)) {
         const buckets = add(moodCard, el("detail-buckets"));
         current.mood.buckets.forEach((bucket) => {
@@ -605,20 +772,33 @@
       recordsCard.appendChild(renderRecords(current));
       root.appendChild(recordsCard);
 
-      const heatmapDays = Math.min(30, current.keys.length);
-      const habitsCard = card("Привычки", `последние ${heatmapDays} дней периода`, "detail-card-wide");
-      habitsCard.appendChild(renderHabitHeatmap(current));
+      const habitsCard = card(
+        "Привычки",
+        isYear
+          ? `доля по месяцам · ${current.habits.length} ${plural(current.habits.length, "привычка", "привычки", "привычек")}`
+          : `все ${current.keys.length} дней периода`,
+        "detail-card-wide",
+      );
+      habitsCard.appendChild(isYear ? renderHabitMonths(current) : renderHabitHeatmap(current));
       root.appendChild(habitsCard);
 
       const streaksCard = card("Стрики", "текущий и лучший", "detail-card-side");
       streaksCard.appendChild(renderStreaks(current));
       root.appendChild(streaksCard);
 
-      const tasksCard = card("Задачи", `закрыто ${fmtInt(current.tasks.done)}${byWeek ? " · по неделям" : ""}`);
-      const taskSeries = byWeek
-        ? weekly(seriesFromDays(current.days, "tasksDone"))
+      const tasksCard = card("Задачи", `закрыто ${fmtInt(current.tasks.done)}${isYear ? " · по месяцам" : ""}`);
+      const taskSeries = isYear
+        ? aggregateMonthly(seriesFromDays(current.days, "tasksDone"), "sum")
         : seriesFromDays(current.days, "tasksDone");
-      tasksCard.appendChild(barChart(taskSeries, { height: 150, emptyText: "закрытых задач нет" }));
+      tasksCard.appendChild(barChart(taskSeries, {
+        height: 150,
+        emptyText: "закрытых задач нет",
+        mode: isYear ? "months" : "days",
+        tooltip: isYear
+          ? (point) => MONTHS_SHORT[Number(point.month.slice(5, 7)) - 1] + ": " + point.value + " задач"
+          : undefined,
+        onClick: isYear ? (key) => openMonthNote(key.slice(0, 7)) : openDay,
+      }));
       tasksCard.appendChild(renderTagList(current));
       root.appendChild(tasksCard);
 
@@ -626,8 +806,17 @@
       const sleepCard = card("Сон", current.sleep.count ? `среднее ${fmtOne(current.sleep.average)} ч` : "нет данных");
       if (current.sleep.count) {
         const sleepTop = Math.max(8, Math.ceil(Math.max(...current.sleep.series.map((point) => point.value)) + 1));
-        const sleepSeries = byWeek ? weekly(current.sleep.series, true) : current.sleep.series;
-        sleepCard.appendChild(lineChart(sleepSeries, { max: sleepTop, height: 150, average: current.sleep.average }));
+        const sleepSeries = isYear ? aggregateMonthly(current.sleep.series, "avg") : current.sleep.series;
+        sleepCard.appendChild(lineChart(sleepSeries, {
+          max: sleepTop,
+          height: 150,
+          average: current.sleep.average,
+          mode: isYear ? "months" : "days",
+          tooltip: isYear
+            ? (point) => MONTHS_SHORT[Number(point.month.slice(5, 7)) - 1] + ": " + point.value + " ч"
+            : undefined,
+          onClick: isYear ? (key) => openMonthNote(key.slice(0, 7)) : openDay,
+        }));
         add(sleepCard, el("detail-card-foot", `минимум ${fmtOne(current.sleep.min)} ч · максимум ${fmtOne(current.sleep.max)} ч`));
       } else {
         add(sleepCard, el("detail-empty", "сон не записан за период"));
