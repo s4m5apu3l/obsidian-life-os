@@ -5,7 +5,7 @@ cssclasses:
   - no-scroll
 ---
 ```dataviewjs
-await dv.view("CalendarView", {
+await dv.view("journal/calendar/calendarview", {
 	pages: "",
 	view: "month", 
 	firstDayOfWeek: "1", 
