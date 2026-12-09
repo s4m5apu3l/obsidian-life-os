@@ -82,7 +82,7 @@ const hasContent = (text) => String(text || "")
   .replace(/^#{1,6}\s+.*$/gm, "")
   .replace(/^\s*[-*+]\s*$/gm, "")
   .trim().length > 0;
-const monthTemplate = (month, index) => `---\nмесяц: ${year}-${pad(index + 1)}\n---\n# ${month}\n\n## Итоги\n\n- \n\n## Фокус\n\n- \n`;
+const monthTemplate = (month, index) => `---\nмесяц: ${year}-${pad(index + 1)}\ncssclasses:\n  - wide\n---\n# ${month}\n\n## Что было в этом месяце\n\n\`\`\`dataviewjs\nawait dv.view("journal/stats/month");\n\`\`\`\n\n## Фокус\n\n- \n\n## Итоги\n\n- \n\n## Здоровье\n\n- \n`;
 const summaryTemplate = `---\nгод: ${year}\n---\n# Итог ${year}\n\n## Главное\n\n## Выводы\n`;
 
 try {
