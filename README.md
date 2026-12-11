@@ -2,7 +2,7 @@
 
 # Obsidian Life OS
 
-**Ежедневник, задачи и статистика в Obsidian. Русский интерфейс, готовые плагины, без внешних сервисов.**
+**Ежедневник, задачи и статистика в Obsidian. Русский интерфейс, данные локально.**
 
 [![Release](https://img.shields.io/github/v/release/s4m5apu3l/obsidian-life-os?style=flat-square&color=68baca&label=release)](https://github.com/s4m5apu3l/obsidian-life-os/releases/latest)
 [![Downloads](https://img.shields.io/github/downloads/s4m5apu3l/obsidian-life-os/total?style=flat-square&color=5fc97c&label=downloads)](https://github.com/s4m5apu3l/obsidian-life-os/releases)
@@ -12,7 +12,7 @@
 
 <br />
 
-![Статистика](docs/screenshots/statistics.gif)
+![Демо: домашний экран и статистика](docs/screenshots/demo.gif)
 
 </div>
 
@@ -28,7 +28,22 @@
 - `journal/tasks/kanban/` — доски задач.
 - `base/inbox/` — захваченные ссылки.
 
-![Домашний экран](docs/screenshots/home.png)
+## Плагины
+
+| Плагин | Что делает |
+|---|---|
+| Dataview | запросы и дашборды поверх markdown |
+| Tasks | задачи с датами, тегами, повторами и датой закрытия |
+| Kanban | доски задач в markdown |
+| QuickAdd | захват задач, мыслей, ссылок и дней рождения по горячим клавишам |
+| Homepage | открывает `00_home` при запуске Obsidian |
+| Home Width | ширина дашбордов по `Alt+Shift+W` |
+| Dashboard Mode | открывает дашборды в режиме просмотра |
+| Pomodoro Logger | таймер, лог сессий, статистика фокуса, дыхание |
+| Spaced Repetition | карточки для повторения |
+| Tick Tones | звук при закрытии задачи |
+
+Плагины не ходят в аккаунты и API. Данные лежат в markdown, синхронизации и облака нет. Обновления плагинов ставит сам Obsidian.
 
 ## Установка
 
@@ -37,10 +52,6 @@
 3. В Obsidian: **Open folder as vault**. Плагины разреши, если спросит.
 
 Обновления через git: `git clone https://github.com/s4m5apu3l/obsidian-life-os.git`, потом `git pull`.
-
-## Плагины
-
-Dataview, Tasks, Kanban, QuickAdd, Homepage, Home Width, Dashboard Mode, Pomodoro Logger, Spaced Repetition, Tick Tones. Настройки уже в `.obsidian`.
 
 ## Документация
 
