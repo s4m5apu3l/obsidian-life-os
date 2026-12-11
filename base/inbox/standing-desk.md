@@ -2,7 +2,7 @@
 тип: купить
 url: https://example.com/desk
 источник: example.com
-дата: 2026-12-04
+дата: 2026-12-08
 ---
 
 # standing-desk

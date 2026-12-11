@@ -1,25 +1,26 @@
+<div align="center">
+
 # Obsidian Life OS
 
-Сборка Obsidian для ежедневника, задач и статистики: домашний экран, дневник с привычками, панель задач, графики и итоги месяца и года. Всё на русском, только стандартные плагины, без внешних сервисов.
+**Ежедневник, задачи и статистика в Obsidian. Русский интерфейс, готовые плагины, без внешних сервисов.**
 
-Демо-данные вымышленные: 4 месяца дневников, задачи, помидоро-лог, ссылки.
+[![Release](https://img.shields.io/github/v/release/s4m5apu3l/obsidian-life-os?style=flat-square&color=68baca&label=release)](https://github.com/s4m5apu3l/obsidian-life-os/releases/latest)
+[![Downloads](https://img.shields.io/github/downloads/s4m5apu3l/obsidian-life-os/total?style=flat-square&color=5fc97c&label=downloads)](https://github.com/s4m5apu3l/obsidian-life-os/releases)
+[![Stars](https://img.shields.io/github/stars/s4m5apu3l/obsidian-life-os?style=flat-square&color=f5c542)](https://github.com/s4m5apu3l/obsidian-life-os)
+[![Obsidian](https://img.shields.io/badge/Obsidian-1.5%2B-7c3aed?style=flat-square&logo=obsidian&logoColor=white)](https://obsidian.md)
+[![License](https://img.shields.io/badge/License-MIT-a78bfa?style=flat-square)](#license)
 
-## Скриншоты
+<br />
 
-<table>
-  <tr>
-    <td width="50%"><img src="docs/screenshots/home.png" alt="Домашний экран"></td>
-    <td width="50%"><img src="docs/screenshots/statistics-30.png" alt="Статистика за 30 дней"></td>
-  </tr>
-  <tr>
-    <td width="50%"><img src="docs/screenshots/statistics-month.png" alt="Статистика за месяц"></td>
-    <td width="50%"><img src="docs/screenshots/statistics-year.png" alt="Статистика за год"></td>
-  </tr>
-</table>
+![Статистика](docs/screenshots/statistics.gif)
+
+</div>
+
+Домашний экран, дневник с привычками, панель задач, графики и итоги месяца и года. Демо-данные вымышленные: 4 месяца дневников, задачи, помидоро-лог, ссылки.
 
 ## Что внутри
 
-- `00_home.md` — домашний экран: сегодня, просрочка, настроение, привычки, фокус, захват задач и мыслей, 9 тем, помидоро-таймер закреплён справа.
+- `00_home.md` — домашний экран: сегодня, просрочка, настроение, привычки, фокус, захват задач и мыслей, 9 тем.
 - `journal/daily/` — дневники. Текущий месяц плоско, завершённые в `journal/daily/YYYY/MM_month/`.
 - `journal/calendar/Панель задач.md` — все задачи по горизонтам.
 - `journal/stats/Детальная статистика.md` — 30 дней, месяц, год: настроение, сон, привычки, стрики, задачи, ссылки.
@@ -27,9 +28,11 @@
 - `journal/tasks/kanban/` — доски задач.
 - `base/inbox/` — захваченные ссылки.
 
+![Домашний экран](docs/screenshots/home.png)
+
 ## Установка
 
-1. Скачай ZIP из [релиза](https://github.com/s4m5apu3l/obsidian-life-os/releases) или открой [репозиторий](https://github.com/s4m5apu3l/obsidian-life-os) и нажми **Code → Download ZIP**.
+1. Скачай ZIP из [релиза](https://github.com/s4m5apu3l/obsidian-life-os/releases/latest) или открой [репозиторий](https://github.com/s4m5apu3l/obsidian-life-os) и нажми **Code → Download ZIP**.
 2. Распакуй в папку без русских букв в пути, например `C:\vaults\obsidian-life-os`.
 3. В Obsidian: **Open folder as vault**. Плагины разреши, если спросит.
 

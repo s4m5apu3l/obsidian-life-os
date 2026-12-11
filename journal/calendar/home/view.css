@@ -32,9 +32,6 @@
   --atl-muted: var(--text-muted);
   --atl-faint: var(--text-faint);
   --atl-accent: var(--text-accent);
-  --atl-hero-bg: #140d1a;
-  --atl-hero-text: #fff;
-  --atl-hero-warn: #ffb3b3;
   padding: 4px 24px 40px;
   color: var(--text-normal);
   font-family: "Inter", var(--font-text, var(--font-interface, sans-serif)), sans-serif;
@@ -60,7 +57,7 @@
   padding: 24px 28px;
   overflow: hidden;
   border-radius: 16px;
-  background-color: var(--atl-hero-bg);
+  background-color: #140d1a;
   background-position: center 42%;
   background-repeat: no-repeat;
   background-size: cover;
@@ -81,11 +78,11 @@
 .home-hero.has-bg .home-eyebrow { color: rgba(255, 255, 255, 0.68); }
 .home-hero.has-bg .home-greet {
   max-width: 720px;
-  color: var(--atl-hero-text);
+  color: #fff;
   text-shadow: 0 2px 24px rgba(0, 0, 0, 0.45);
 }
 .home-hero.has-bg .home-hero-sub { color: rgba(255, 255, 255, 0.76); }
-.home-hero.has-bg .home-warn { color: var(--atl-hero-warn); }
+.home-hero.has-bg .home-warn { color: #ffb3b3; }
 .home-eyebrow {
   margin-bottom: 4px;
   color: var(--atl-muted);
@@ -161,7 +158,7 @@
 .home-hero.has-bg .home-capture .home-btn:hover {
   border-color: rgba(255, 255, 255, 0.34);
   background: rgba(255, 255, 255, 0.14);
-  color: var(--atl-hero-text);
+  color: #fff;
 }
 .home-capture .home-btn:hover {
   border-color: var(--atl-muted);

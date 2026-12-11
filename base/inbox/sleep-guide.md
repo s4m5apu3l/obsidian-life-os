@@ -2,7 +2,7 @@
 тип: интересное
 url: https://example.com/sleep
 источник: example.com
-дата: 2026-12-07
+дата: 2026-12-11
 ---
 
 # sleep-guide

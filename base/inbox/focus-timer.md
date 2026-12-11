@@ -2,7 +2,7 @@
 тип: лайфхак
 url: https://example.com/focus
 источник: example.com
-дата: 2026-11-19
+дата: 2026-11-23
 ---
 
 # focus-timer
